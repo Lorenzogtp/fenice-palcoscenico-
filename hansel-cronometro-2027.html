@@ -73,7 +73,7 @@ function esc(v){return String(v??"").replaceAll("&","&amp;").replaceAll("<","&lt
 function target(cue){const over=current().override[cue.id];if(typeof over==="number"&&Number.isFinite(over))return Math.max(0,over);return cue.seconds}
 function eligible(cue){return cue.seconds!==null&&(!state.onlyCandidates||cue.candidate)}
 function actsCues(){return CUES.filter(c=>c.act===state.act)}
-function mark(){current().elapsed=elapsed();base=current().elapsed;persist()}
+function mark(){current().elapsed=elapsed();persist()}
 function status(t){el("status").style.display="block";el("status").textContent=t;}
 function beep(){
  if(!state.sound)return;
