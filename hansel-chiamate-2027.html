@@ -57,7 +57,7 @@ function render(){
  '<div class="music">'+esc(m)+'</div>'+
  '<div class="person">'+esc(role)+' · '+esc(name)+'</div>'+
  '<div style="margin:8px 0;padding:9px 10px;background:#302a22;border-radius:8px"><strong style="font-size:19px;color:#e5c276">'+esc(t)+'</strong><div><small>Timing musicale di riferimento · registrazione Solti (scheda precedente)</small></div></div>'+ 
- (ENTRY_CUES.has(i)?'<div class="note"><strong>Possibile ingresso scenico</strong> in corrispondenza di questo riferimento musicale; confermare il momento esatto in prova.</div>':'')+
+ (ENTRY_CUES.has(i)?'<div class="note"><strong>Possibile ingresso scenico: circa '+esc(t)+'</strong> (timing tratto dal riferimento musicale Solti, non verificato come entrata scenica). Confermare in prova.</div>':'')+
  '<div class="rowactions"><a class="btn primary" href="Hansel_Gretel_Schott_1923_GitHub.pdf#page='+page+'" target="_blank" rel="noopener">Vai a pagina '+page+'</a></div>'+
  '<div style="margin-top:10px"><label for="entrance'+i+'">Timing ingresso effettivo (mm:ss, da verificare)</label><input id="entrance'+i+'" type="text" inputmode="numeric" data-id="'+i+'" data-field="entrance" placeholder="Es. 17:52" value="'+esc(ed.entrance||'')+'"></div>'+
  '<div style="margin-top:10px"><label for="call'+i+'">Chiamata effettiva / anticipo (da definire in prova)</label><input id="call'+i+'" type="text" data-id="'+i+'" data-field="call" placeholder="Es. 5 minuti prima / pagina ..." value="'+esc(ed.call||'')+'"></div>'+
