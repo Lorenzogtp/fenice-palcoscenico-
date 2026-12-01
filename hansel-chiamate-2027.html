@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#7d1423"><title>Hänsel und Gretel — Numeri prova e chiamate</title>
+<style>
+:root{color-scheme:dark;--bg:#101116;--panel:#1b1e25;--border:#40444e;--gold:#e5c276;--red:#842338;--blue:#297396}
+*{box-sizing:border-box}body{font-family:system-ui,-apple-system,Segoe UI,Arial;margin:0;background:var(--bg);color:#f7f2e9;line-height:1.45}
+main{max-width:900px;margin:auto;padding:16px 16px 90px}
+a{color:#d7c294}header{display:flex;flex-direction:column;gap:8px;margin-bottom:16px}h1{font-size:23px;margin:6px 0}h2{font-size:18px;margin:0}
+.note{font-size:13px;color:#c7c3ba}.warn{border-left:4px solid var(--gold);padding:10px 12px;background:#282722;border-radius:4px;margin:12px 0}
+.actions,.acts,.rowactions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+button,.btn{border:1px solid #67646a;background:#292d35;color:white;border-radius:9px;padding:10px 12px;font:inherit;cursor:pointer;text-decoration:none}
+button.active,.btn.primary{background:var(--red);border-color:#b0445a}
+button:focus,input:focus,textarea:focus{outline:2px solid #ddbd77;outline-offset:1px}
+.acts button{flex:1;min-width:80px}.cue{background:var(--panel);border:1px solid var(--border);border-radius:13px;padding:14px;margin:12px 0}
+.top{display:flex;justify-content:space-between;gap:8px}.number{font-weight:750;color:var(--gold);font-size:16px}.page{font-size:13px;color:#ccc}.music{font-weight:700;font-size:17px;margin:10px 0 2px}
+.person{font-size:14px;color:#d4d0c8}.rowactions{margin-top:12px}.rowactions a{display:inline-flex}
+input[type=text],textarea{width:100%;background:#0d0f15;color:white;border:1px solid #666;padding:10px;border-radius:8px;font:inherit}
+input[type=checkbox]{width:21px;height:21px;accent-color:#42a67b}label{font-size:13px;color:#ded9d1}small{font-size:12px;color:#b9b6b0}
+.state{display:flex;gap:8px;align-items:center;margin:10px 0}.state span{font-size:13px}.cue.done{border-color:#32825d}
+#count{font-size:13px;color:#d3d0c8}footer{font-size:12px;color:#b1aea8;margin-top:25px}
+@media(min-width:740px){#list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.cue{margin:0}}
+</style></head>
+<body><main>
+<header>
+<div><a href="./?v=5.2.12">← Fenice Palcoscenico</a></div>
+<h1>HÄNSEL UND GRETEL</h1>
+<div>Schott, Mainz 1923 · Numeri di prova e chiamate di palcoscenico</div>
+<small>Teatro La Fenice al Malibran · Febbraio 2027</small>
+</header>
+<div class="warn"><strong>Uso operativo.</strong> I tempi sono riferimenti indicativi della registrazione Solti, con cronometro azzerato a ogni atto: <strong>non sono orari definitivi di chiamata</strong>. Le presenze contrassegnate * e la comparsa della Strega devono essere verificate in prova con la regia. I campi compilati restano sul dispositivo.</div>
+<div class="actions"><a class="btn primary" href="Hansel_Gretel_Schott_1923_GitHub.pdf" target="_blank" rel="noopener">Apri spartito completo (179 pagine)</a><button type="button" id="export">Esporta chiamate CSV</button></div>
+<p class="note">Premi «Vai a pagina» per aprire il PDF nel punto corrispondente. Il salto alla pagina dipende dal lettore PDF del dispositivo; in alternativa usa il numero indicato.</p>
+<div class="acts" role="group" aria-label="Selezione atto"><button data-act="1" class="active">ATTO I</button><button data-act="2">ATTO II</button><button data-act="3">ATTO III</button></div>
+<p id="count"></p>
+<div id="list"></div>
+<footer>Riferimenti tratti dalla scheda «Chiamate ai camerini — Schott 1923, numeri di prova». Pagine e numeri sono un indice operativo, non marcature grafiche impresse nel PDF. Le annotazioni sono locali e non vengono inviate a GitHub.</footer>
+</main><script>
+"use strict";
+const SOURCE=[[1,"00:00","1–11","A–Q","Preludio","—","—"],[1,"08:29","12","1","Suse, liebe Suse","Hänsel / Gretel","Guarrera / Fiorani"],[1,"14:09","24","13–14","Brüderchen, komm, tanz’ mit mir","Hänsel / Gretel","Guarrera / Fiorani"],[1,"17:47","34","26–27","Arrivo della madre – Holla!","Gertrud","Piccolomini"],[1,"22:13","42","34","Arrivo del padre – Rallalala","Peter","Pogana"],[1,"29:45","55–56","50–51","Doch halt, wo blieben…","Peter / Gertrud","Pogana / Piccolomini"],[1,"31:42","59–61","53–55","Wenn sie sich verirrten…","Peter / Gertrud","Pogana / Piccolomini"],[1,"35:50","66","60","Fine quadro / passaggio a Hexenritt","Cambio quadro","—"],[2,"00:00","67–72","61–67","Hexenritt – preludio","Cambio quadro","—"],[2,"04:31","73","68","Ein Männlein steht im Walde","Gretel / Hänsel","Fiorani / Guarrera"],[2,"11:12","84","78–79","Gretel, ich weiß den Weg nicht mehr","Hänsel / Gretel","Guarrera / Fiorani"],[2,"15:03","91","90","Der kleine Sandmann","Sandmännchen","De Amicis"],[2,"17:51","93","92","Abends, will ich schlafen gehn","Hänsel / Gretel","Guarrera / Fiorani"],[2,"21:30","95","95–96","Pantomima del sogno","Figure del sogno *","Da definire"],[2,"27:43","99","103–104","Fine quadro / cambio","Cambio quadro","—"],[3,"00:00","100–102","105–111","Preludio","Orchestra","—"],[3,"02:55","103","112","Der kleine Taumann","Taumännchen","De Amicis"],[3,"04:27","106","116","Wo bin ich?","Gretel / Hänsel","Fiorani / Guarrera"],[3,"07:35","111","121","Mir ist so wohl","Hänsel / Gretel","Guarrera / Fiorani"],[3,"09:56","114","125","Bleib stehn! – casa di marzapane","Gretel / Hänsel","Fiorani / Guarrera"],[3,"14:19","123","135","Knusper, knusper (voce)","Knusperhexe","Miatto Albeldas"],[3,"16:47","127–129","140–142","Comparsa Strega – da verificare","Knusperhexe","Miatto Albeldas"],[3,"21:46","138","154","Halt! Hokus Pokus","Knusperhexe","Miatto Albeldas"],[3,"26:58","147","165","Der Teig ist gar","Knusperhexe","Miatto Albeldas"],[3,"30:10","153","176–177","Auf, wach auf, mein Jüngelchen","Hänsel / Gretel","Guarrera / Fiorani"],[3,"34:11","160","191–191A","Knusperwalzer / Juchhei!","Hänsel / Gretel","Guarrera / Fiorani"],[3,"36:58","165","200","Erlöst, befreit","Bambini liberati *","Piccoli Cantori *"],[3,"41:09","174–175","206–207","Rallalala – genitori","Peter / Gertrud","Pogana / Piccolomini"],[3,"—","175–179","207–212","Finale","Tutti *","Compagnia *"]];
+const STORAGE="fenice-hansel-cues-2027-v1";
+let act=1;
+function getData(){try{return JSON.parse(localStorage.getItem(STORAGE)||"{}")}catch(_){return {}}}
+let edits=getData();
+function save(){try{localStorage.setItem(STORAGE,JSON.stringify(edits))}catch(e){alert("Memoria locale non disponibile. Esportare le chiamate prima di uscire.")}}
+function esc(s){return String(s??"").replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;").replaceAll("'","&#39;")}
+function pageOf(s){return parseInt(s,10)}
+function render(){
+ document.querySelectorAll("[data-act]").forEach(b=>b.classList.toggle("active",Number(b.dataset.act)===act));
+ const items=SOURCE.map((x,i)=>({x,i})).filter(q=>q.x[0]===act);
+ const done=items.filter(({i})=>edits[i]?.ok).length;
+ document.getElementById("count").textContent="Atto "+act+" · "+done+" di "+items.length+" punti verificati";
+ document.getElementById("list").innerHTML=items.map(({x,i})=>{
+ const [a,t,p,n,m,role,name]=x, ed=edits[i]||{},page=pageOf(p);
+ return '<article class="cue '+(ed.ok?'done':'')+'">'+
+ '<div class="top"><div class="number">N. prova '+esc(n)+'</div><div class="page">PDF p. '+esc(p)+'</div></div>'+
+ '<div class="music">'+esc(m)+'</div>'+
+ '<div class="person">'+esc(role)+' · '+esc(name)+'</div>'+
+ '<small>Tempo musicale indicativo: '+esc(t)+'</small>'+
+ '<div class="rowactions"><a class="btn primary" href="Hansel_Gretel_Schott_1923_GitHub.pdf#page='+page+'" target="_blank" rel="noopener">Vai a pagina '+page+'</a></div>'+
+ '<div style="margin-top:10px"><label for="call'+i+'">Chiamata effettiva / anticipo (da definire in prova)</label><input id="call'+i+'" type="text" data-id="'+i+'" data-field="call" placeholder="Es. 5 minuti prima / pagina ..." value="'+esc(ed.call||'')+'"></div>'+
+ '<div style="margin-top:10px"><label for="note'+i+'">Note di palcoscenico</label><textarea rows="2" id="note'+i+'" data-id="'+i+'" data-field="note" placeholder="Regia, presenza, cambio scena...">'+esc(ed.note||'')+'</textarea></div>'+
+ '<label class="state"><input type="checkbox" data-id="'+i+'" data-field="ok" '+(ed.ok?'checked':'')+'><span>Chiamata verificata / OK</span></label>'+
+ '</article>'}).join('');
+}
+document.querySelectorAll("[data-act]").forEach(b=>b.addEventListener("click",()=>{act=Number(b.dataset.act);render()}));
+document.getElementById("list").addEventListener("input",e=>{const el=e.target;if(!el.dataset.field)return;const id=el.dataset.id;edits[id]=edits[id]||{};edits[id][el.dataset.field]=el.type==="checkbox"?el.checked:el.value;save();if(el.type==="checkbox")render()});
+document.getElementById("list").addEventListener("change",e=>{const el=e.target;if(el.type==="checkbox"){const id=el.dataset.id;edits[id]=edits[id]||{};edits[id].ok=el.checked;save();render()}});
+document.getElementById("export").addEventListener("click",()=>{
+ const rows=[["Atto","Tempo musicale (Solti)","Pagina Schott","N. prova","Riferimento","Personaggio","Cognome","Chiamata effettiva","Note","OK"],...SOURCE.map((x,i)=>[...x,edits[i]?.call||"",edits[i]?.note||"",edits[i]?.ok?"SI":"NO"])];
+ const csv="\ufeff"+rows.map(r=>r.map(v=>'"'+String(v??"").replaceAll('"','""')+'"').join(";")).join("\r\n");
+ const url=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));
+ const a=document.createElement("a");a.href=url;a.download="Hansel_Gretel_chiamate_2027.csv";a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);
+});
+render();
+</script></body></html>
