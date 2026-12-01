@@ -1,4 +1,4 @@
-const CACHE = "fenice-palcoscenico-v5.2.11-score-20261201";
+const CACHE = "fenice-palcoscenico-v5.2.12-cues-20261201";
 const CORE = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png"];
 
 const DOC_ID = "doc-dittico-tahiti-libretto-it";
