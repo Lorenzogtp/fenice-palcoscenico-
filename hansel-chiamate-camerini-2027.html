@@ -1,0 +1,120 @@
+<!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#7d1423"><title>Hänsel und Gretel — Chiamate camerini</title><style>:root{color-scheme:dark;--bg:#101116;--surface:#1a1d24;--line:#3a404b;--fg:#f4f1eb;--muted:#c0bbc1;--gold:#e4bf70;--burg:#8d1b32;--green:#419c70;--blue:#287ca7}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,Segoe UI,Arial;line-height:1.45}main{max-width:980px;margin:auto;padding:16px 14px 90px}
+h1{font-size:23px;margin:6px 0}h2{font-size:18px;margin:0 0 8px}a{color:#f4d18c}button,input,textarea,select{font:inherit}button,.btn{border:1px solid #67676b;background:#2c303a;color:white;padding:10px 12px;border-radius:10px;min-height:44px;cursor:pointer;text-decoration:none}
+button.primary,.btn.primary{background:var(--burg);border-color:#b34961;font-weight:700}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #efcc7f;outline-offset:2px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px;margin:12px 0}.note{border-left:4px solid var(--gold);background:#302a22;padding:12px;font-size:13px;border-radius:5px;margin:12px 0}.small,small{font-size:13px;color:var(--muted)}
+.tabs,.actions{display:flex;gap:8px;flex-wrap:wrap}.tabs button{flex:1}.tabs button[aria-pressed=true]{background:var(--burg);border-color:#b85b6b}
+input[type=text],input[type=number],select,textarea{width:100%;border:1px solid #686a72;background:#10131a;color:white;border-radius:9px;padding:10px;min-height:41px}
+input[type=checkbox]{width:20px;height:20px;accent-color:#54b381}
+.form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.field{display:flex;flex-direction:column;gap:5px;color:#ddd9d2;font-size:13px}
+.row{display:flex;align-items:center;gap:9px;flex-wrap:wrap}.summary{display:flex;gap:10px;flex-wrap:wrap}.stat{flex:1;min-width:110px;padding:10px;border:1px solid #555;border-radius:10px}.stat strong{font-size:20px;color:#f0d394;display:block}
+.cue{background:#171c24;border:1px solid #464953;border-radius:12px;padding:12px;margin:10px 0}.cue.done{border-color:var(--green)}.cueTitle{font-weight:700}.time{font-size:20px;font-variant-numeric:tabular-nums;color:var(--gold);font-weight:800}.status{border-radius:15px;background:#263f33;padding:3px 9px;font-size:12px;display:inline-block}.tag{border-radius:15px;border:1px solid #856e4b;color:#e3c88b;font-size:12px;padding:2px 8px}
+.cue .form{margin-top:10px}.actionbar{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.actionbar button{flex:1}.cue p{margin:5px 0}.hints{font-size:12px;color:#c3b9ab}
+#message{border-left:4px solid #4e9770;background:#23392e;padding:12px;display:none;margin:12px 0;font-size:14px}
+@media(min-width:730px){.mainGrid{display:grid;grid-template-columns:1fr 1.5fr;gap:12px;align-items:start}.left{position:sticky;top:8px}}
+@media print{body{color:black;background:white}main{max-width:none}.noPrint{display:none!important}.card,.cue{background:white;border:1px solid #777;color:black;break-inside:avoid}.time{color:black}.small,small,.field,.hints{color:#333}input,textarea,select{color:black;border:1px solid #aaa;background:white}}
+</style></head>
+<body><main><header><div class="small"><a href="./?v=5.2.14">← Fenice Palcoscenico</a> · <a href="./hansel-cronometro-2027.html">Cronometro operativo</a></div>
+<h1>HÄNSEL UND GRETEL — CHIAMATE CAMERINI</h1><p class="small">Piano operativo editabile · Teatro La Fenice al Malibran · Febbraio 2027</p></header>
+<div class="note"><strong>Attenzione:</strong> le ore indicate sono <strong>tempi relativi all'inizio dell'atto</strong> (mm:ss), non orari di orologio. I riferimenti provengono dalla precedente scheda Solti e non certificano la presenza fisica sul palcoscenico. Gli anticipi di 5 minuti per la chiamata e 2 minuti per la quinta sono <strong>valori proposti, modificabili e da approvare in prova</strong>. Quando il calcolo precede l'inizio dell'atto, la chiamata deve essere organizzata prima dell'avvio. Non sono state inventate assegnazioni di camerini.</div>
+<div class="tabs noPrint" role="group" aria-label="Atto"><button data-act="1" aria-pressed="true">ATTO I</button><button data-act="2" aria-pressed="false">ATTO II</button><button data-act="3" aria-pressed="false">ATTO III</button></div>
+<div class="mainGrid"><div class="left"><section class="card"><h2>Impostazioni operative</h2><div class="form"><label class="field">Anticipo chiamata proposto (minuti)<input id="defaultLead" type="number" min="0" max="90" value="5"></label><label class="field">Presenza in quinta (minuti)<input id="standbyLead" type="number" min="0" max="90" value="2"></label></div>
+<div style="margin-top:10px"><label class="field">Filtra per artista<select id="artist"></select></label></div>
+<div class="actions noPrint" style="margin-top:12px"><button id="csv" class="primary">ESPORTA PIANO CSV</button><button type="button" onclick="window.print()">STAMPA</button></div><p class="small">Le modifiche e le conferme sono salvate localmente su questo Samsung/browser. Non sovrascrivono i dati condivisi delle produzioni. Il cronometro è una pagina distinta: eventuali orari letti da esso sono gli ultimi salvati, non una misura in tempo reale.</p></section>
+<section class="card"><h2>Camerini da assegnare</h2><div class="form" id="rooms"></div></section><div id="message" role="status" aria-live="polite"></div></div>
+<section class="card"><h2>Chiamate e presenze</h2><div class="summary" id="stats"></div><p class="small">Conferma ogni chiamata quando effettivamente comunicata. Il pulsante memorizza la data e l'ora di conferma; non invia automaticamente messaggi agli artisti.</p><div id="calls"></div></section></div></main><script>"use strict";
+const ARTISTS=[{"id":"guarrera","name":"Michela Guarrera","role":"Hänsel"},{"id":"fiorani","name":"Chiara Maria Fiorani","role":"Gretel"},{"id":"piccolomini","name":"Nicole Piccolomini","role":"Gertrud"},{"id":"pogana","name":"David Pogana","role":"Peter"},{"id":"de-amicis","name":"Vittoriana De Amicis","role":"Sandmännchen / Taumännchen"},{"id":"miatto","name":"Arlene Miatto Albeldas","role":"Knusperhexe"}];
+const CUES=[{"id":1,"act":1,"time":"08:29","page":"12","number":"1","title":"Suse, liebe Suse","role":"Hänsel / Gretel","artist":"Guarrera / Fiorani","candidate":false,"seconds":509,"people":["guarrera","fiorani"],"possible":false},{"id":3,"act":1,"time":"17:47","page":"34","number":"26–27","title":"Arrivo della madre – Holla!","role":"Gertrud","artist":"Piccolomini","candidate":true,"seconds":1067,"people":["piccolomini"],"possible":true},{"id":4,"act":1,"time":"22:13","page":"42","number":"34","title":"Arrivo del padre – Rallalala","role":"Peter","artist":"Pogana","candidate":true,"seconds":1333,"people":["pogana"],"possible":true},{"id":9,"act":2,"time":"04:31","page":"73","number":"68","title":"Ein Männlein steht im Walde","role":"Gretel / Hänsel","artist":"Fiorani / Guarrera","candidate":false,"seconds":271,"people":["guarrera","fiorani"],"possible":false},{"id":11,"act":2,"time":"15:03","page":"91","number":"90","title":"Der kleine Sandmann","role":"Sandmännchen","artist":"De Amicis","candidate":true,"seconds":903,"people":["de-amicis"],"possible":true},{"id":16,"act":3,"time":"02:55","page":"103","number":"112","title":"Der kleine Taumann","role":"Taumännchen","artist":"De Amicis","candidate":true,"seconds":175,"people":["de-amicis"],"possible":true},{"id":17,"act":3,"time":"04:27","page":"106","number":"116","title":"Wo bin ich?","role":"Gretel / Hänsel","artist":"Fiorani / Guarrera","candidate":false,"seconds":267,"people":["guarrera","fiorani"],"possible":false},{"id":20,"act":3,"time":"14:19","page":"123","number":"135","title":"Knusper, knusper (voce)","role":"Knusperhexe","artist":"Miatto Albeldas","candidate":true,"seconds":859,"people":["miatto"],"possible":true},{"id":21,"act":3,"time":"16:47","page":"127–129","number":"140–142","title":"Comparsa Strega – da verificare","role":"Knusperhexe","artist":"Miatto Albeldas","candidate":true,"seconds":1007,"people":["miatto"],"possible":true},{"id":27,"act":3,"time":"41:09","page":"174–175","number":"206–207","title":"Rallalala – genitori","role":"Peter / Gertrud","artist":"Pogana / Piccolomini","candidate":true,"seconds":2469,"people":["piccolomini","pogana"],"possible":true}];
+const KEY="fenice-hansel-camerini-2027-v1";
+const TIMER_KEY="fenice-hansel-cronometro-2027-v1";
+function blank(){return {act:1,filter:"all",rooms:{},entries:{},notes:{},defaultLead:5,standbyLead:2}}
+function load(){try{const x=JSON.parse(localStorage.getItem(KEY)||"null");if(!x)return blank();return {...blank(),...x,rooms:x.rooms||{},entries:x.entries||{},notes:x.notes||{}}}catch(_){return blank()}}
+let state=load();
+const el=id=>document.getElementById(id);
+function persist(){try{localStorage.setItem(KEY,JSON.stringify(state));return true}catch(_){message("Salvataggio locale non disponibile. Esportare subito il rapporto CSV.");return false}}
+function escapeHTML(s){return String(s??"").replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;").replaceAll("'","&#39;")}
+function secFmt(t){if(!Number.isFinite(t)||t<0)return "prima dell’inizio";return String(Math.floor(t/60)).padStart(2,"0")+":"+String(Math.round(t)%60).padStart(2,"0")}
+function parseTime(t){let m=String(t).trim().match(/^(\d{1,3}):(\d{2})$/);return m&&Number(m[2])<60?Number(m[1])*60+Number(m[2]):null}
+function message(t){el("message").textContent=t;el("message").style.display="block"}
+function keyFor(c,artist){return state.act+"-"+c.id+"-"+artist}
+function allEntries(){return CUES.filter(c=>c.act===state.act).flatMap(c=>c.people.map(person=>({c,person,key:keyFor(c,person)})))}
+function getOverride(c){try{const t=JSON.parse(localStorage.getItem(TIMER_KEY)||"null");const over=t?.acts?.[state.act]?.override?.[c.id];return Number.isFinite(over)?over:c.seconds}catch(_){return c.seconds}}
+function leadVal(k){const x=state.entries[k];return Number.isFinite(+x?.lead)?Math.max(0,Number(x.lead)):state.defaultLead}
+function standbyVal(k){const x=state.entries[k];return Number.isFinite(+x?.standby)?Math.max(0,Number(x.standby)):state.standbyLead}
+function summary(){
+ const data=allEntries().filter(x=>state.filter==="all"||x.person===state.filter);
+ const done=data.filter(x=>state.entries[x.key]?.calledAt).length;
+ el("stats").innerHTML='<div class="stat"><strong>'+data.length+'</strong><small>Chiamate previste</small></div><div class="stat"><strong>'+done+'</strong><small>Confermate</small></div><div class="stat"><strong>'+(data.length-done)+'</strong><small>Da effettuare</small></div>';
+}
+function render(){
+ document.querySelectorAll("[data-act]").forEach(b=>b.setAttribute("aria-pressed",String(Number(b.dataset.act)===state.act)));
+ el("artist").innerHTML='<option value="all">Tutti gli artisti</option>'+ARTISTS.map(a=>'<option value="'+a.id+'">'+escapeHTML(a.name)+'</option>').join("");
+ el("artist").value=state.filter;
+ el("defaultLead").value=state.defaultLead;
+ el("standbyLead").value=state.standbyLead;
+ el("rooms").innerHTML=ARTISTS.map(a=>'<label class="field">'+escapeHTML(a.role)+' — '+escapeHTML(a.name)+'<input type="text" data-room="'+a.id+'" placeholder="Camerino da assegnare" value="'+escapeHTML(state.rooms[a.id]||"")+'"></label>').join("");
+ draw();summary();
+}
+function draw(){
+ const items=allEntries().filter(x=>state.filter==="all"||x.person===state.filter);
+ el("calls").innerHTML=items.map(({c,person,key})=>{
+ const artist=ARTISTS.find(a=>a.id===person);
+ const x=state.entries[key]||{};
+ const t=Number.isFinite(+x.target)?Number(x.target):getOverride(c);
+ const lead=leadVal(key),standby=standbyVal(key);
+ const calls=t===null?"Da definire":secFmt(t-lead*60);
+ const ready=t===null?"Da definire":secFmt(t-standby*60);
+ return '<article class="cue '+(x.calledAt?"done":"")+'">'+
+ '<div class="row"><strong class="cueTitle">'+escapeHTML(artist.name)+'</strong>'+(x.calledAt?'<span class="status">CHIAMATO</span>':'')+'</div>'+
+ '<div class="small">'+escapeHTML(artist.role)+' · Camerino '+escapeHTML(state.rooms[person]||"da assegnare")+'</div>'+
+ '<p><span class="time">'+secFmt(t)+'</span> · '+escapeHTML(c.title)+'</p>'+
+ '<p class="small">Atto '+c.act+' · n. prova '+escapeHTML(c.number)+' · Schott p. '+escapeHTML(c.page)+'</p>'+
+ '<p class="hints">'+(c.possible?"Ingresso scenico ipotizzato: da confermare in prova":"Riferimento musicale: non equivale necessariamente a ingresso scenico")+'</p>'+
+ '<div class="form"><label class="field">Timing riferimento mm:ss<input type="text" inputmode="numeric" data-key="'+key+'" data-field="target" value="'+escapeHTML(secFmt(t))+'"></label>'+
+ '<label class="field">Chiamare con anticipo (minuti)<input type="number" min="0" max="90" step="1" data-key="'+key+'" data-field="lead" value="'+lead+'"></label>'+
+ '<label class="field">Presenza in quinta: anticipo (minuti)<input type="number" min="0" max="90" step="1" data-key="'+key+'" data-field="standby" value="'+standby+'"></label>'+
+ '<label class="field">Note chiamata<input type="text" data-key="'+key+'" data-field="note" placeholder="Note di servizio" value="'+escapeHTML(x.note||"")+'"></label></div>'+
+ '<p class="small">Chiamata prevista: <strong>'+calls+'</strong> · Presenza in quinta: <strong>'+ready+'</strong></p>'+
+ '<div class="actionbar"><button type="button" class="primary" data-op="call" data-key="'+key+'">'+(x.calledAt?"RICONFERMA CHIAMATA":"CONFERMA CHIAMATA")+'</button><button type="button" data-op="clear" data-key="'+key+'" '+(!x.calledAt?"disabled":"")+'>Annulla conferma</button></div>'+
+ (x.calledAt?'<p class="small">Confermata il '+escapeHTML(new Date(x.calledAt).toLocaleString("it-IT"))+(x.audioAt?" · tempo cronometro "+escapeHTML(x.audioAt):"")+'</p>':"")+
+ '</article>'
+ }).join("");
+}
+function update(k,field,v){
+ const obj=state.entries[k]||(state.entries[k]={});
+ if(field==="target"){const t=parseTime(v);if(t===null){message("Inserire il timing nel formato mm:ss, ad esempio 17:47.");draw();return}obj.target=t}
+ else if(field==="lead"||field==="standby"){const n=Number(v);if(!Number.isFinite(n)||n<0||n>90){message("Anticipo valido: da 0 a 90 minuti.");draw();return}obj[field]=n}
+ else obj[field]=v;
+ persist();draw();summary();
+}
+function currentClock(){
+ try{const t=JSON.parse(localStorage.getItem(TIMER_KEY)||"null");if(!t||Number(t.act)!==state.act)return "";const e=t.acts?.[state.act]?.elapsed;return Number.isFinite(+e)?secFmt(+e):""}catch(_){return ""}
+}
+document.querySelectorAll("[data-act]").forEach(b=>b.addEventListener("click",()=>{state.act=Number(b.dataset.act);persist();render()}));
+el("artist").addEventListener("change",e=>{state.filter=e.target.value;persist();draw();summary()});
+el("rooms").addEventListener("change",e=>{const x=e.target.closest("[data-room]");if(!x)return;state.rooms[x.dataset.room]=x.value;persist();draw()});
+el("calls").addEventListener("change",e=>{const x=e.target.closest("[data-key][data-field]");if(x)update(x.dataset.key,x.dataset.field,x.value)});
+el("calls").addEventListener("click",e=>{
+ const b=e.target.closest("[data-op]");if(!b)return;
+ const k=b.dataset.key;
+ const rec=state.entries[k]||(state.entries[k]={});
+ if(b.dataset.op==="call"){rec.calledAt=new Date().toISOString();rec.audioAt=currentClock();persist();message("Chiamata registrata. Verificare che l'artista abbia ricevuto la comunicazione.");}
+ else if(b.dataset.op==="clear"&&confirm("Annullare soltanto la conferma di questa chiamata?")){delete rec.calledAt;delete rec.audioAt;persist()}
+ draw();summary();
+});
+for(const f of ["defaultLead","standbyLead"])el(f).addEventListener("change",e=>{
+ const n=Number(e.target.value);if(!Number.isFinite(n)||n<0||n>90){message("Anticipo valido: 0–90 minuti.");render();return}
+ state[f]=n;persist();draw();
+});
+el("csv").addEventListener("click",()=>{
+ const head=["Atto","Artista","Personaggio","Camerino","Titolo","N. prova","Pagina","Timing rif. Solti","Timing previsto mm:ss","Anticipo chiamata min","Ora musicale chiamata","Presenza quinta min","Ora musicale quinta","Confermato il","Cronometro ultimo salvato","Note"];
+ const lines=ARTISTS.flatMap(a=>CUES.filter(c=>c.people.includes(a.id)).map(c=>{
+ const k=c.act+"-"+c.id+"-"+a.id,x=state.entries[k]||{},t=Number.isFinite(+x.target)?+x.target:c.seconds,lead=Number.isFinite(+x.lead)?+x.lead:state.defaultLead,standby=Number.isFinite(+x.standby)?+x.standby:state.standbyLead;
+ return [c.act,a.name,a.role,state.rooms[a.id]||"",c.title,c.number,c.page,c.time,secFmt(t),lead,secFmt(t-lead*60),standby,secFmt(t-standby*60),x.calledAt||"",x.audioAt||"",x.note||""]
+ }));
+ const csv="\ufeff"+[head,...lines].map(row=>row.map(v=>'"'+String(v??"").replaceAll('"','""')+'"').join(";")).join("\r\n");
+ const url=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));
+ const a=document.createElement("a");a.href=url;a.download="Hansel_Gretel_Piano_Chiamate_Camerini_2027.csv";a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);
+});
+render();
+</script></body></html>
