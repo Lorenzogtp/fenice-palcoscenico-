@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#7d1423"><title>Hänsel und Gretel — Cronometro operativo</title>
+<style>
+:root{color-scheme:dark;--bg:#101116;--surface:#1a1d24;--line:#3a404b;--fg:#f4f1eb;--muted:#c0bbc1;--gold:#e4bf70;--burg:#8d1b32;--green:#419c70;--blue:#287ca7}
+*{box-sizing:border-box}html{font-size:16px}body{margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,Segoe UI,Arial;line-height:1.42}main{max-width:980px;margin:auto;padding:16px 14px 90px}
+h1{font-size:24px;line-height:1.2;margin:5px 0 8px}h2{font-size:18px;margin:0 0 9px}h3{font-size:16px;margin:0 0 6px}
+a{color:#f4d18c}button,input,select{font:inherit}button,.linkbtn{border:1px solid #6a6970;background:#30343e;color:#fff;padding:11px 13px;border-radius:10px;cursor:pointer;text-decoration:none;min-height:44px}button.primary,.linkbtn.primary{background:var(--burg);border-color:#b34961;font-weight:700}button.secondary{background:#234e64;border-color:#3883aa}button:disabled{opacity:.5;cursor:not-allowed}button:focus-visible,input:focus-visible{outline:2px solid #eed39b;outline-offset:2px}small,.small{font-size:13px;color:var(--muted)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px;margin:12px 0}
+.note{border-left:4px solid var(--gold);padding:10px 12px;background:#302a22;border-radius:4px;margin:12px 0;font-size:13px}
+.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.grow{flex:1}
+.act-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.act-tabs button[aria-pressed=true]{background:var(--burg);border-color:#c75c70}
+.clock{text-align:center;font-size:clamp(54px,11vw,92px);font-weight:750;line-height:1.1;letter-spacing:1px;font-variant-numeric:tabular-nums;color:#f6dfa3;margin:10px 0}
+#runstate{color:var(--muted);font-size:14px;text-align:center}.clock-actions{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;margin:14px 0}
+.next{background:#243441;border:1px solid #49718a;border-radius:12px;padding:14px}#nextCountdown{font-size:35px;font-weight:750;color:#e5c276;font-variant-numeric:tabular-nums}
+.status{background:#21392f;border-left:4px solid var(--green);padding:12px;margin:12px 0;min-height:48px;display:none}
+.settings-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}label.field{display:flex;flex-direction:column;gap:5px;font-size:13px;color:#dedbd6}
+input[type=number],input[type=text],select{background:#10141b;color:#fff;border:1px solid #666;padding:10px;border-radius:9px;width:100%;min-height:42px}
+.check{display:inline-flex;align-items:center;gap:7px;min-height:38px;font-size:14px}.check input{width:20px;height:20px;accent-color:#58b684}
+.cuelist{display:grid;gap:10px}.cue{padding:12px;border:1px solid var(--line);background:#191d25;border-radius:12px}.cue.due{border-color:#b86e4c}.cue.recorded{border-color:#4b9e70}.cuehead{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.cuetitle{font-weight:700;margin:5px 0}.time{font-variant-numeric:tabular-nums;color:var(--gold);font-size:19px;font-weight:750}.tag{border-radius:30px;background:#3c342a;border:1px solid #80694a;padding:3px 8px;font-size:11px;white-space:nowrap}.tag.gray{background:#2c3039;border-color:#585d66}.tag.green{background:#244535;border-color:#3e925a}
+.cue .meta{font-size:13px;color:#d0cbc4}.cueactions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.cueactions button{padding:8px 10px}.cuesub{font-size:13px;color:#cfcbd0;margin-top:7px}#alerts{min-height:24px;font-size:14px;color:#ffdd95}
+@media(min-width:740px){.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:12px;align-items:start}.left{position:sticky;top:10px}.cue{padding:13px}.settings-grid{grid-template-columns:repeat(2,1fr)}}
+@media print{body{background:white;color:black}.no-print{display:none!important}.card,.cue{background:white;border:1px solid #888;break-inside:avoid}.time{color:black}main{max-width:none}.layout{display:block}.note{border:1px solid #aaa;color:black;background:white}}
+</style></head>
+<body><main>
+<header><div class="small"><a href="./?v=5.2.13">← Fenice Palcoscenico</a> · <a href="./hansel-chiamate-2027.html">Numeri di prova e chiamate</a></div>
+<h1>HÄNSEL UND GRETEL — CRONOMETRO</h1>
+<div class="small">Teatro La Fenice al Malibran · Schott 1923 · 19–27 febbraio 2027</div></header>
+<div class="note"><strong>Strumento di supporto, non sistema automatico di chiamata.</strong> I 29 timing sono riferimenti musicali indicativi della registrazione Solti, azzerati per atto, <strong>non ingressi scenici certificati</strong>. I possibili ingressi sono da verificare in prova con la regia e con il M° Xu Zhong. Gli avvisi visivi e sonori richiedono la pagina aperta e attiva sul Samsung: il telefono può sospenderli in background o a schermo bloccato.</div>
+<div class="act-tabs" role="group" aria-label="Atto"><button data-act="1" aria-pressed="true">ATTO I</button><button data-act="2" aria-pressed="false">ATTO II</button><button data-act="3" aria-pressed="false">ATTO III</button></div>
+<div class="layout"><div class="left">
+<section class="card"><div class="small" id="runstate">Cronometro in pausa</div><div class="clock" id="clock" role="timer" aria-label="Tempo trascorso">00:00</div>
+<div class="clock-actions"><button class="primary" id="go">AVVIA / RIPRENDI</button><button id="reset">AZZERA ATTO</button></div>
+<div class="row"><button id="minus" type="button">−10 secondi</button><button id="plus" type="button">+10 secondi</button></div>
+<p class="small">La correzione ±10 s permette di riallineare il cronometro alla direzione. Cambiando atto, il precedente va in pausa. Il tempo in memoria riparte in pausa dopo la riapertura.</p></section>
+<section class="card"><h2>Prossimo punto</h2><div class="next"><div class="small" id="nextTime">—</div><div style="font-weight:700;margin:6px 0" id="nextTitle">—</div><div id="nextCountdown" aria-label="Tempo mancante">—</div></div><div id="status" class="status" role="status" aria-live="polite"></div><div id="alerts"></div></section>
+<section class="card"><h2>Preavvisi</h2><div class="row">
+<label class="check"><input id="lead5" type="checkbox" checked>5 minuti</label>
+<label class="check"><input id="lead3" type="checkbox" checked>3 minuti</label>
+<label class="check"><input id="lead2" type="checkbox" checked>2 minuti</label></div>
+<div><label class="check"><input id="candidates" type="checkbox" checked>Solo possibili ingressi scenici *</label></div>
+<div class="row" style="margin-top:8px"><button id="beep" type="button">Suono: DISATTIVATO</button><button id="export" class="secondary" type="button">ESPORTA CSV</button></div>
+<p class="small">Gli avvisi sono calcolati sui timing musicali previsti, non sull'effettiva posizione del direttore. Le registrazioni sono salvate <strong>solo su questo dispositivo</strong> e non modificano i dati condivisi dell'app.</p>
+</section>
+</div><section class="card"><h2>Ingressi e riferimenti</h2><p class="small">«Registra ora» memorizza il minuto/secondo del cronometro al momento del clic. Puoi correggere un timing previsto ed esportare l'elenco completo. I punti marcati * sono ipotesi da confermare in prova.</p><div id="cues" class="cuelist"></div></section></div>
+</main><script>
+"use strict";
+const CUES=[{"id":0,"act":1,"time":"00:00","page":"1–11","number":"A–Q","title":"Preludio","role":"—","artist":"—","candidate":false,"seconds":0},{"id":1,"act":1,"time":"08:29","page":"12","number":"1","title":"Suse, liebe Suse","role":"Hänsel / Gretel","artist":"Guarrera / Fiorani","candidate":false,"seconds":509},{"id":2,"act":1,"time":"14:09","page":"24","number":"13–14","title":"Brüderchen, komm, tanz’ mit mir","role":"Hänsel / Gretel","artist":"Guarrera / Fiorani","candidate":false,"seconds":849},{"id":3,"act":1,"time":"17:47","page":"34","number":"26–27","title":"Arrivo della madre – Holla!","role":"Gertrud","artist":"Piccolomini","candidate":true,"seconds":1067},{"id":4,"act":1,"time":"22:13","page":"42","number":"34","title":"Arrivo del padre – Rallalala","role":"Peter","artist":"Pogana","candidate":true,"seconds":1333},{"id":5,"act":1,"time":"29:45","page":"55–56","number":"50–51","title":"Doch halt, wo blieben…","role":"Peter / Gertrud","artist":"Pogana / Piccolomini","candidate":false,"seconds":1785},{"id":6,"act":1,"time":"31:42","page":"59–61","number":"53–55","title":"Wenn sie sich verirrten…","role":"Peter / Gertrud","artist":"Pogana / Piccolomini","candidate":false,"seconds":1902},{"id":7,"act":1,"time":"35:50","page":"66","number":"60","title":"Fine quadro / passaggio a Hexenritt","role":"Cambio quadro","artist":"—","candidate":false,"seconds":2150},{"id":8,"act":2,"time":"00:00","page":"67–72","number":"61–67","title":"Hexenritt – preludio","role":"Cambio quadro","artist":"—","candidate":false,"seconds":0},{"id":9,"act":2,"time":"04:31","page":"73","number":"68","title":"Ein Männlein steht im Walde","role":"Gretel / Hänsel","artist":"Fiorani / Guarrera","candidate":false,"seconds":271},{"id":10,"act":2,"time":"11:12","page":"84","number":"78–79","title":"Gretel, ich weiß den Weg nicht mehr","role":"Hänsel / Gretel","artist":"Guarrera / Fiorani","candidate":false,"seconds":672},{"id":11,"act":2,"time":"15:03","page":"91","number":"90","title":"Der kleine Sandmann","role":"Sandmännchen","artist":"De Amicis","candidate":true,"seconds":903},{"id":12,"act":2,"time":"17:51","page":"93","number":"92","title":"Abends, will ich schlafen gehn","role":"Hänsel / Gretel","artist":"Guarrera / Fiorani","candidate":false,"seconds":1071},{"id":13,"act":2,"time":"21:30","page":"95","number":"95–96","title":"Pantomima del sogno","role":"Figure del sogno *","artist":"Da definire","candidate":false,"seconds":1290},{"id":14,"act":2,"time":"27:43","page":"99","number":"103–104","title":"Fine quadro / cambio","role":"Cambio quadro","artist":"—","candidate":false,"seconds":1663},{"id":15,"act":3,"time":"00:00","page":"100–102","number":"105–111","title":"Preludio","role":"Orchestra","artist":"—","candidate":false,"seconds":0},{"id":16,"act":3,"time":"02:55","page":"103","number":"112","title":"Der kleine Taumann","role":"Taumännchen","artist":"De Amicis","candidate":true,"seconds":175},{"id":17,"act":3,"time":"04:27","page":"106","number":"116","title":"Wo bin ich?","role":"Gretel / Hänsel","artist":"Fiorani / Guarrera","candidate":false,"seconds":267},{"id":18,"act":3,"time":"07:35","page":"111","number":"121","title":"Mir ist so wohl","role":"Hänsel / Gretel","artist":"Guarrera / Fiorani","candidate":false,"seconds":455},{"id":19,"act":3,"time":"09:56","page":"114","number":"125","title":"Bleib stehn! – casa di marzapane","role":"Gretel / Hänsel","artist":"Fiorani / Guarrera","candidate":false,"seconds":596},{"id":20,"act":3,"time":"14:19","page":"123","number":"135","title":"Knusper, knusper (voce)","role":"Knusperhexe","artist":"Miatto Albeldas","candidate":true,"seconds":859},{"id":21,"act":3,"time":"16:47","page":"127–129","number":"140–142","title":"Comparsa Strega – da verificare","role":"Knusperhexe","artist":"Miatto Albeldas","candidate":true,"seconds":1007},{"id":22,"act":3,"time":"21:46","page":"138","number":"154","title":"Halt! Hokus Pokus","role":"Knusperhexe","artist":"Miatto Albeldas","candidate":false,"seconds":1306},{"id":23,"act":3,"time":"26:58","page":"147","number":"165","title":"Der Teig ist gar","role":"Knusperhexe","artist":"Miatto Albeldas","candidate":false,"seconds":1618},{"id":24,"act":3,"time":"30:10","page":"153","number":"176–177","title":"Auf, wach auf, mein Jüngelchen","role":"Hänsel / Gretel","artist":"Guarrera / Fiorani","candidate":false,"seconds":1810},{"id":25,"act":3,"time":"34:11","page":"160","number":"191–191A","title":"Knusperwalzer / Juchhei!","role":"Hänsel / Gretel","artist":"Guarrera / Fiorani","candidate":false,"seconds":2051},{"id":26,"act":3,"time":"36:58","page":"165","number":"200","title":"Erlöst, befreit","role":"Bambini liberati *","artist":"Piccoli Cantori *","candidate":true,"seconds":2218},{"id":27,"act":3,"time":"41:09","page":"174–175","number":"206–207","title":"Rallalala – genitori","role":"Peter / Gertrud","artist":"Pogana / Piccolomini","candidate":true,"seconds":2469},{"id":28,"act":3,"time":"—","page":"175–179","number":"207–212","title":"Finale","role":"Tutti *","artist":"Compagnia *","candidate":false,"seconds":null}];
+const KEY="fenice-hansel-cronometro-2027-v1"; 
+const DEFAULT={act:1,lead:[5,3,2],sound:false,onlyCandidates:true,acts:{"1":{elapsed:0,records:{},override:{}},"2":{elapsed:0,records:{},override:{}},"3":{elapsed:0,records:{},override:{}}}};
+function load(){
+ try{const x=JSON.parse(localStorage.getItem(KEY)||"null");if(!x||!x.acts)return structuredClone(DEFAULT);
+ const out=structuredClone(DEFAULT);out.act=[1,2,3].includes(Number(x.act))?Number(x.act):1;
+ out.lead=Array.isArray(x.lead)?x.lead.filter(v=>[2,3,5].includes(v)):[5,3,2];
+ out.sound=Boolean(x.sound);out.onlyCandidates=x.onlyCandidates!==false;
+ for(const a of [1,2,3]){
+  const old=x.acts[a]||{};
+  out.acts[a].elapsed=Number.isFinite(+old.elapsed)?Math.max(0,+old.elapsed):0;
+  out.acts[a].records=old.records&&typeof old.records==="object"?old.records:{};
+  out.acts[a].override=old.override&&typeof old.override==="object"?old.override:{};
+ }return out;
+ }catch(_){return structuredClone(DEFAULT)}
+}
+let state=load(),running=false,startedAt=0,base=0,lastElapsed=0,audio=null,sounded=false,alerted=new Set(),lastSave=0;
+const el=id=>document.getElementById(id);
+function persist(){try{localStorage.setItem(KEY,JSON.stringify(state));return true}catch(e){status("Memoria locale non disponibile. Esporta CSV e non chiudere la pagina.");return false}}
+function current(){return state.acts[state.act]}
+function elapsed(){return running?base+(performance.now()-startedAt)/1000:current().elapsed}
+function format(t){if(!Number.isFinite(t))return "—";const v=Math.max(0,Math.floor(t));return String(Math.floor(v/60)).padStart(2,"0")+":"+String(v%60).padStart(2,"0")}
+function signed(n){if(!Number.isFinite(n))return "—";return (n>=0?"+":"−")+format(Math.abs(n))}
+function esc(v){return String(v??"").replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;").replaceAll("'","&#39;")}
+function target(cue){const over=current().override[cue.id];if(typeof over==="number"&&Number.isFinite(over))return Math.max(0,over);return cue.seconds}
+function eligible(cue){return cue.seconds!==null&&(!state.onlyCandidates||cue.candidate)}
+function actsCues(){return CUES.filter(c=>c.act===state.act)}
+function mark(){current().elapsed=elapsed();base=current().elapsed;persist()}
+function status(t){el("status").style.display="block";el("status").textContent=t;}
+function beep(){
+ if(!state.sound)return;
+ try{const AudioCtx=window.AudioContext||window.webkitAudioContext;if(!AudioCtx)return;
+  audio=audio||new AudioCtx();if(audio.state==="suspended")audio.resume().catch(()=>{});
+  const osc=audio.createOscillator(),gain=audio.createGain();osc.type="sine";osc.frequency.value=880;
+  gain.gain.setValueAtTime(0.0001,audio.currentTime);
+  gain.gain.exponentialRampToValueAtTime(0.18,audio.currentTime+0.02);
+  gain.gain.exponentialRampToValueAtTime(0.0001,audio.currentTime+0.27);
+  osc.connect(gain);gain.connect(audio.destination);osc.start();osc.stop(audio.currentTime+0.29);
+ }catch(e){status("Suono non disponibile; resta attivo l’avviso visivo.")}
+}
+function updateButtons(){
+ el("go").textContent=running?"PAUSA":"AVVIA / RIPRENDI";
+ el("runstate").textContent=running?"Cronometro in esecuzione · Atto "+state.act:"Cronometro in pausa · Atto "+state.act;
+ el("beep").textContent=state.sound?"Suono: ATTIVO":"Suono: DISATTIVATO";
+}
+function drawCues(){
+ const now=elapsed();
+ el("cues").innerHTML=actsCues().map(c=>{
+ const t=target(c),r=current().records[c.id],candidate=c.candidate?"<span class='tag'>Ingresso possibile *</span>":"<span class='tag gray'>Riferimento musicale</span>";
+ const record=r?'<span class="tag green">REGISTRATO '+format(r.actual)+'</span>':"";
+ const delta=r?'<div class="cuesub">Differenza dal riferimento: '+signed(r.actual-t)+'</div>':"";
+ const due=t!==null&&now>=t&&!r?"due":r?"recorded":"";
+ return '<article class="cue '+due+'" data-id="'+c.id+'"><div class="cuehead"><span class="time">'+format(t)+'</span>'+candidate+'</div>'+
+ '<div class="cuetitle">'+esc(c.title)+'</div><div class="meta">N. prova '+esc(c.number)+' · Schott pp. '+esc(c.page)+'</div>'+
+ '<div class="meta">'+esc(c.role)+' · '+esc(c.artist)+'</div><div style="margin-top:7px">'+record+'</div>'+delta+
+ '<div class="cueactions"><button type="button" class="secondary" data-action="record" data-id="'+c.id+'" '+(!running?'':'')+'>REGISTRA ORA</button>'+
+ '<a class="linkbtn" target="_blank" rel="noopener" href="./Hansel_Gretel_Schott_1923_GitHub.pdf#page='+parseInt(c.page,10)+'">PDF p. '+parseInt(c.page,10)+'</a></div>'+
+ '<div class="cuesub">Ingresso previsto (mm:ss) <input aria-label="Ingresso previsto per '+esc(c.title)+'" type="text" inputmode="numeric" data-target="'+c.id+'" value="'+format(t)+'" style="max-width:105px;display:inline-block;min-height:35px;padding:5px"> <button data-action="clear" data-id="'+c.id+'" style="min-height:35px;padding:4px 8px" '+(!r?'disabled':'')+'>Annulla registrazione</button></div>'+
+ '</article>'}).join("");
+}
+function redraw(){
+ el("clock").textContent=format(elapsed());
+ const now=elapsed(),next=actsCues().filter(c=>eligible(c)&&target(c)!==null&&target(c)>=now).sort((a,b)=>target(a)-target(b))[0];
+ if(next){
+  el("nextTime").textContent="Previsto "+format(target(next))+" · N. "+next.number;
+  el("nextTitle").textContent=next.title+" — "+next.artist;
+  el("nextCountdown").textContent="−"+format(target(next)-now);
+ }else{
+  el("nextTime").textContent="Nessun altro punto programmato";
+  el("nextTitle").textContent="Verificare finale, variazioni e richiami della direzione";
+  el("nextCountdown").textContent="—";
+ }
+}
+function resetAlerts(){alerted.clear();lastElapsed=elapsed();}
+function tick(){
+ if(!running)return;
+ const now=elapsed(),prev=lastElapsed;
+ for(const c of actsCues().filter(eligible)){
+  const t=target(c);
+  for(const mins of state.lead){
+   const threshold=t-mins*60,token=c.id+"-"+mins;
+   if(threshold>=0 && prev<threshold && now>=threshold && !alerted.has(token)){
+    alerted.add(token);status("PREAVVISO "+mins+" min · "+c.title+" — "+c.artist+" · "+format(t)+" (riferimento Solti)");beep();
+   }
+  }
+  const token="due-"+c.id;
+  if(prev<t && now>=t&&!alerted.has(token)){
+   alerted.add(token);status("RIFERIMENTO RAGGIUNTO · "+c.title+" — "+c.artist+" · "+format(t)+". Confermare l’ingresso effettivo.");beep();
+  }
+ }
+ lastElapsed=now;
+ redraw();
+ if(performance.now()-lastSave>4000){mark();lastSave=performance.now()}
+}
+function pause(){
+ if(!running)return;const now=elapsed();current().elapsed=now;running=false;base=now;persist();updateButtons();redraw();drawCues()
+}
+function start(){
+ if(running){pause();return}
+ base=current().elapsed;startedAt=performance.now();lastElapsed=base-0.001;running=true;updateButtons();redraw()
+}
+function switchAct(a){
+ if(running)pause();state.act=a;persist();resetAlerts();render();
+}
+function render(){
+ document.querySelectorAll("[data-act]").forEach(b=>b.setAttribute("aria-pressed",String(Number(b.dataset.act)===state.act)));
+ for(const m of [2,3,5])el("lead"+m).checked=state.lead.includes(m);
+ el("candidates").checked=state.onlyCandidates;updateButtons();redraw();drawCues();
+}
+document.querySelectorAll("[data-act]").forEach(b=>b.addEventListener("click",()=>switchAct(Number(b.dataset.act))));
+el("go").addEventListener("click",start);
+el("beep").addEventListener("click",()=>{
+ state.sound=!state.sound;persist();if(state.sound){beep();status("Suono di prova attivato. Gli avvisi funzionano solo con questa pagina aperta e attiva.")}updateButtons();
+});
+el("reset").addEventListener("click",()=>{
+ if(!confirm("Azzerare il cronometro dell’atto "+state.act+"? Le registrazioni dei tempi effettivi saranno conservate."))return;
+ pause();current().elapsed=0;persist();resetAlerts();render();
+});
+el("minus").addEventListener("click",()=>adjust(-10));
+el("plus").addEventListener("click",()=>adjust(10));
+function adjust(delta){
+ if(running){base=Math.max(0,elapsed()+delta);startedAt=performance.now();}
+ else{current().elapsed=Math.max(0,current().elapsed+delta);base=current().elapsed;}
+ persist();resetAlerts();redraw();
+}
+for(const mins of [2,3,5])el("lead"+mins).addEventListener("change",()=>{
+ state.lead=[5,3,2].filter(m=>el("lead"+m).checked);persist();resetAlerts();
+});
+el("candidates").addEventListener("change",()=>{
+ state.onlyCandidates=el("candidates").checked;persist();resetAlerts();redraw();
+});
+el("cues").addEventListener("click",event=>{
+ const btn=event.target.closest("button[data-action]");if(!btn)return;
+ const id=Number(btn.dataset.id),c=CUES.find(x=>x.id===id);if(!c)return;
+ if(btn.dataset.action==="record"){
+  const now=elapsed(),pred=target(c);
+  current().records[id]={actual:now,expected:pred,savedAt:new Date().toISOString()};
+  persist();status("Registrato "+c.title+": "+format(now)+(pred!==null?" · scarto "+signed(now-pred):""));drawCues();
+ }else if(btn.dataset.action==="clear"&&confirm("Cancellare soltanto la registrazione di questo ingresso?")){
+  delete current().records[id];persist();drawCues();
+ }
+});
+el("cues").addEventListener("change",event=>{
+ const x=event.target.closest("[data-target]");if(!x)return;
+ const id=Number(x.dataset.target);const m=x.value.trim().match(/^(\d{1,3}):(\d{2})$/);
+ if(!m||Number(m[2])>59){status("Formato timing non valido. Usa mm:ss, ad esempio 17:47.");drawCues();return}
+ const val=Number(m[1])*60+Number(m[2]);current().override[id]=val;persist();resetAlerts();redraw();drawCues();
+ status("Timing previsto modificato a "+format(val)+". Si tratta di una correzione locale sul dispositivo.");
+});
+el("export").addEventListener("click",()=>{
+ const head=["Atto","Riferimento Solti mm:ss","Timing previsto modificato","Timing registrato effettivo","Scarto secondi","N. prova","Pagina Schott","Descrizione","Personaggio","Artista","Possibile ingresso","Registrato il"];
+ const csv=[head,...CUES.map(c=>{
+ const rec=state.acts[c.act].records[c.id],over=state.acts[c.act].override[c.id],pred=typeof over==="number"?over:c.seconds;
+ return [c.act,c.time,format(pred),rec?format(rec.actual):"",rec&&pred!==null?Math.round(rec.actual-pred):"",c.number,c.page,c.title,c.role,c.artist,c.candidate?"DA VERIFICARE":"Riferimento musicale",rec?.savedAt||""];
+ })].map(row=>row.map(v=>'"'+String(v??"").replaceAll('"','""')+'"').join(";")).join("\r\n");
+ const url=URL.createObjectURL(new Blob(["\ufeff"+csv],{type:"text/csv;charset=utf-8"}));
+ const a=document.createElement("a");a.href=url;a.download="Hansel_Gretel_cronometro_ingressi_2027.csv";a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);
+});
+document.addEventListener("visibilitychange",()=>{
+ if(document.hidden&&running){mark();}
+ if(!document.hidden){if(running)status("Pagina riattivata: verificare gli avvisi, che possono essere stati sospesi dal sistema mentre era in background.");redraw()}
+});
+window.addEventListener("pagehide",()=>{if(running)mark()});
+setInterval(tick,250);
+render();
+</script></body></html>
