@@ -87,7 +87,7 @@ input,textarea,select{width:100%;background:#101116;color:var(--text);border:1px
 </head>
 <body>
 <div class="wrap">
-<header><div class="brand"><div class="logo" aria-label="Fenice Palcoscenico"></div><div><h1>FENICE — PALCOSCENICO <span class="ver">V5.2.9</span></h1><div id="headDate" class="date"></div><div id="activeProdLabel" class="activeProd"></div><div id="status" class="status">V5.2.9 · Diario giornaliero: note, promemoria e assenze · Hänsel und Gretel al Malibran · dati salvati sul dispositivo</div></div></div></header>
+<header><div class="brand"><div class="logo" aria-label="Fenice Palcoscenico"></div><div><h1>FENICE — PALCOSCENICO <span class="ver">V5.2.10</span></h1><div id="headDate" class="date"></div><div id="activeProdLabel" class="activeProd"></div><div id="status" class="status">V5.2.10 · Diario giornaliero: note, promemoria e assenze · Hänsel und Gretel al Malibran · dati salvati sul dispositivo</div></div></div></header>
 
 <section class="grid">
 <button class="tile primary" onclick="openDay(0)"><span class="ico">🎭</span><b>OGGI</b><small>Piano della produzione attiva</small></button>
@@ -339,7 +339,7 @@ function activeProd(){return state.productions.find(p=>p.id===state.activeProduc
 function updateHeader(){document.getElementById('headDate').textContent=fmtDate(new Date());const p=activeProd();document.getElementById('activeProdLabel').textContent=`Produzione attiva: ${p.title} · ${p.venue||p.kind}`;}
 updateHeader();
 
-const BUILD_LABEL='V5.2.9 · 21/10/2026';
+const BUILD_LABEL='V5.2.10 · 01/12/2026';
 let selectedDate=todayYMD(),smartMode='solisti',planFilter='future',selectedPlanCast=new Set(),smartCalls=[],smartCallDate='';
 document.getElementById('smartDate').value=todayYMD();document.getElementById('planDate').value=todayYMD();
 
@@ -742,21 +742,26 @@ async function addScoreFile(ev){
  if(f.type&&f.type!=='application/pdf'&&!/\.pdf$/i.test(f.name))return alert('Selezioni un file PDF.');
  const p=ensureProdV5(activeProd()),id=uid('score'),title=document.getElementById('scoreTitle').value.trim()||f.name.replace(/\.pdf$/i,''),composer=document.getElementById('scoreComposer').value.trim(),c=getCloudConfig();
  try{
+  let published=false,cloudError='';
   if(c.token&&c.owner&&c.repo){
-   const path=`spartiti/${safeFileName(p.id)}/${Date.now()}_${safeFileName(f.name)}`;
-   await ghPut(c,path,ab64(await f.arrayBuffer()),`Aggiunge spartito ${title}`);
-   p.documents=Array.isArray(p.documents)?p.documents:[];
-   p.documents.push({id,title,composer,filename:f.name,path,url:`https://raw.githubusercontent.com/${c.owner}/${c.repo}/${c.branch}/${path}`,shared:true,source:'shared',updatedAt:new Date().toISOString()});
-   save({skipCloud:true});
-   await cloudPush(false);
-   alert('Spartito pubblicato e condiviso su tutti i dispositivi.');
-  }else{
+   try{
+    const path=`spartiti/${safeFileName(p.id)}/${Date.now()}_${safeFileName(f.name)}`;
+    await ghPut(c,path,ab64(await f.arrayBuffer()),`Aggiunge spartito ${title}`);
+    p.documents=Array.isArray(p.documents)?p.documents:[];
+    p.documents.push({id,title,composer,filename:f.name,path,url:`https://raw.githubusercontent.com/${c.owner}/${c.repo}/${c.branch}/${path}`,shared:true,source:'shared',updatedAt:new Date().toISOString()});
+    save({skipCloud:true});
+    const syncOk=await cloudPush(false);
+    published=syncOk===true;
+    if(!published)cloudError='PDF caricato sul repository, ma elenco non sincronizzato: premere SINCRONIZZA e pubblicare i dati.';
+   }catch(e){cloudError=e.message||String(e);}
+  }
+  if(!published && !p.documents.some(d=>d.id===id)){
    await putScoreBlob(id,f);
    p.documents=Array.isArray(p.documents)?p.documents:[];
    p.documents.push({id,title,composer,filename:f.name,source:'idb'});
-   save();
-   alert('Cloud non configurato su questo dispositivo: lo spartito è stato salvato solo localmente. Potrà condividerlo in seguito con “Condividi spartiti locali”.');
+   save({skipCloud:true});
   }
+  alert(published?'Spartito pubblicato e sincronizzato.':cloudError?'Spartito conservato. Pubblicazione GitHub non completata: '+cloudError+'\\nIl PDF resta disponibile su questo dispositivo.':'Spartito salvato sul dispositivo. Per condividerlo occorre configurare SINCRONIZZA.');
   document.getElementById('scoreTitle').value='';
   document.getElementById('scoreComposer').value='';
   ev.target.value='';
@@ -911,7 +916,28 @@ function renderCloudPanel(){const c=getCloudConfig();cloudOwner.value=c.owner;cl
 function b64utf8(s){return btoa(unescape(encodeURIComponent(s)))}function unb64(s){return decodeURIComponent(escape(atob(s.replace(/\n/g,''))))}
 async function ghGet(c,path=c.path){const h={Accept:'application/vnd.github+json'};if(c.token)h.Authorization=`Bearer ${c.token}`;const r=await fetch(`https://api.github.com/repos/${encodeURIComponent(c.owner)}/${encodeURIComponent(c.repo)}/contents/${path.split('/').map(encodeURIComponent).join('/')}?ref=${encodeURIComponent(c.branch)}`,{headers:h,cache:'no-store'});if(r.status===404)return null;if(!r.ok)throw new Error(`GitHub ${r.status}`);return r.json()}
 async function ghPut(c,path,content,message){if(!c.token)throw new Error('Serve il token GitHub per scrivere.');const ex=await ghGet(c,path),h={Accept:'application/vnd.github+json','Content-Type':'application/json',Authorization:`Bearer ${c.token}`},body={message,content,branch:c.branch};if(ex?.sha)body.sha=ex.sha;const r=await fetch(`https://api.github.com/repos/${encodeURIComponent(c.owner)}/${encodeURIComponent(c.repo)}/contents/${path.split('/').map(encodeURIComponent).join('/')}`,{method:'PUT',headers:h,body:JSON.stringify(body)});if(!r.ok){let x={};try{x=await r.json()}catch(e){}throw new Error(`GitHub ${r.status}${x.message?' · '+x.message:''}`)}return r.json()}
-async function cloudPush(manual=false){if(cloudBusy)return;const c=getCloudConfig();if(!c.owner||!c.repo)return manual&&alert('Configuri il repository.');if(!c.token)return manual&&alert('Per pubblicare serve un token GitHub fine-grained con Contents: Read and write.');cloudBusy=true;try{state._meta=state._meta||{};state._meta.cloudUpdatedAt=new Date().toISOString();await ghPut(c,c.path,b64utf8(JSON.stringify({app:'FenicePalcoscenico',version:'5.2.5',updatedAt:state._meta.cloudUpdatedAt,state},null,2)),'Aggiorna dati Fenice Palcoscenico');appStorage.setItem(K4,JSON.stringify(state));if(manual)alert('Dati pubblicati: ora gli altri dispositivi possono sincronizzarsi.')}catch(e){if(manual)alert('Pubblicazione non riuscita: '+e.message)}finally{cloudBusy=false}}
+async function cloudPush(manual=false){
+ if(cloudBusy)return false;
+ const c=getCloudConfig();
+ if(!c.owner||!c.repo){if(manual)alert('Configuri il repository.');return false;}
+ if(!c.token){if(manual)alert('Per pubblicare serve un token GitHub fine-grained con Contents: Read and write.');return false;}
+ cloudBusy=true;
+ try{
+  state._meta=state._meta||{};
+  const updatedAt=new Date().toISOString();
+  const next=structuredClone(state);
+  next._meta.cloudUpdatedAt=updatedAt;
+  await ghPut(c,c.path,b64utf8(JSON.stringify({app:'FenicePalcoscenico',version:'5.2.9',updatedAt,state:next},null,2)),'Aggiorna dati Fenice Palcoscenico');
+  state._meta.cloudUpdatedAt=updatedAt;
+  appStorage.setItem(K4,JSON.stringify(state));
+  if(manual)alert('Dati pubblicati: gli altri dispositivi possono sincronizzarsi.');
+  return true;
+ }catch(e){
+  console.error('Pubblicazione GitHub non riuscita',e);
+  if(manual)alert('Pubblicazione non riuscita: '+e.message);
+  return false;
+ }finally{cloudBusy=false;}
+}
 async function cloudPull(manual=false){if(cloudBusy)return;const c=getCloudConfig();if(!c.owner||!c.repo)return manual&&alert('Configuri il repository.');cloudBusy=true;try{const f=await ghGet(c,c.path);if(!f?.content)return manual&&alert('Archivio condiviso non ancora creato. Sul dispositivo principale prema “Pubblica dati attuali”.');const p=JSON.parse(unb64(f.content));if(!p.state)throw new Error('Archivio non valido');if(manual&&new Date(state._meta?.lastSaved||0)>new Date(p.updatedAt||0)&&!confirm('I dati locali sono più recenti. Sostituirli comunque?'))return;rememberBackupSnapshot();state=p.state;applyProductionSetV529();for(const x of state.productions||[])ensureProdV5(x);save({skipHistory:true,skipCloud:true});if(manual)alert('Dati condivisi scaricati.')}catch(e){if(manual)alert('Sincronizzazione non riuscita: '+e.message)}finally{cloudBusy=false}}
 function scheduleCloudPush(){const c=getCloudConfig();if(!c.auto||!c.token||cloudBusy)return;clearTimeout(cloudTimer);cloudTimer=setTimeout(()=>cloudPush(false),1800)}
 async function testCloud(){const c=getCloudConfig();if(!c.owner||!c.repo)return alert('Configuri owner e repository.');try{const f=await ghGet(c,c.path);alert(f?'Connessione riuscita: archivio trovato.':'Connessione riuscita: archivio non ancora creato.')}catch(e){alert('Verifica non riuscita: '+e.message)}}
